@@ -27,11 +27,21 @@ import okhttp3.Response;
 
 @Component
 public class WeatherClient {
-    @Value("${weather.api.key}") 
-    private String apiKey;
-    private final String baseUrl = "https://api.openweathermap.org/";
-    private final OkHttpClient client = new OkHttpClient();
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final String apiKey;
+    private final String baseUrl;
+    private final OkHttpClient client;
+    private final ObjectMapper mapper;
+
+    public WeatherClient(
+            @Value("${weather.api.key}") String apiKey,
+            @Value("${weather.api.base-url:https://api.openweathermap.org/}") String baseUrl,
+            OkHttpClient client,
+            ObjectMapper mapper) {
+        this.apiKey = apiKey;
+        this.baseUrl = baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        this.client = client;
+        this.mapper = mapper;
+    }
 
     public WeatherDTO getCurrentWeather(String city) {
         Request request = new Request.Builder()
