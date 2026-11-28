@@ -16,6 +16,8 @@ import com.example.weather.dto.DailyDTO;
 import com.example.weather.dto.TempDTO;
 import com.example.weather.dto.WeatherDTO;
 import com.example.weather.dto.WeeklyDTO;
+import com.example.weather.exception.CityNotFoundException;
+import com.example.weather.exception.WeatherApiException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -25,26 +27,26 @@ import okhttp3.Response;
 
 @Component
 public class WeatherClient {
-    // API Key from application.properties
     @Value("${weather.api.key}") 
     private String apiKey;
-    // Base URL of endpoint
     private final String baseUrl = "https://api.openweathermap.org/";
-    // OkHttp Client
     private final OkHttpClient client = new OkHttpClient();
+    private final ObjectMapper mapper = new ObjectMapper();
 
-    public WeatherDTO getCurrentWeather(String city) throws IOException {
+    public WeatherDTO getCurrentWeather(String city) {
         Request request = new Request.Builder()
                 .url(baseUrl + "data/2.5/weather?q=" + city + "&appid=" + apiKey + "&units=metric")
                 .get()
                 .build();
 
         try (Response response = client.newCall(request).execute()) {
+            if (response.code() == 404) {
+                throw new CityNotFoundException(city);
+            }
             if (!response.isSuccessful()) {
-                throw new IOException("Unexpected code " + response);
+                throw new WeatherApiException("OpenWeather API returned status: " + response.code());
             }
 
-            ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.body().string());
             double temp = root.get("main").get("temp").asDouble();
             String condition = root.get("weather").get(0).get("main").asText();
@@ -52,40 +54,52 @@ public class WeatherClient {
             double windSpeed = root.get("wind").get("speed").asDouble();
 
             return new WeatherDTO(city, condition, temp, humidity, windSpeed);
+        } catch (CityNotFoundException | WeatherApiException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new WeatherApiException("Failed to communicate with OpenWeather API", e);
         }
     }
     
-    public TempDTO getCurrentTemp(String city) throws IOException {
+    public TempDTO getCurrentTemp(String city) {
         Request request = new Request.Builder()
                 .url(baseUrl + "data/2.5/weather?q=" + city + "&appid=" + apiKey + "&units=metric")
                 .get()
                 .build();
 
         try (Response response = client.newCall(request).execute()) {
+            if (response.code() == 404) {
+                throw new CityNotFoundException(city);
+            }
             if (!response.isSuccessful()) {
-                throw new IOException("Unexpected code " + response);
+                throw new WeatherApiException("OpenWeather API returned status: " + response.code());
             }
 
-            ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.body().string());
             double temp = root.get("main").get("temp").asDouble();
 
             return new TempDTO(city, temp);
+        } catch (CityNotFoundException | WeatherApiException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new WeatherApiException("Failed to communicate with OpenWeather API", e);
         }
     }
 
-    public WeeklyDTO getWeekForecast(String city) throws IOException {
+    public WeeklyDTO getWeekForecast(String city) {
         Request request = new Request.Builder()
                 .url(baseUrl + "data/2.5/forecast?q=" + city + "&appid=" + apiKey + "&units=metric")
                 .get()
                 .build();
 
         try (Response response = client.newCall(request).execute()) {
+            if (response.code() == 404) {
+                throw new CityNotFoundException(city);
+            }
             if (!response.isSuccessful()) {
-                throw new IOException("Unexpected code " + response);
+                throw new WeatherApiException("OpenWeather API returned status: " + response.code());
             }
 
-            ObjectMapper mapper = new ObjectMapper();
             JsonNode root = mapper.readTree(response.body().string());
             JsonNode list = root.get("list");
 
@@ -121,6 +135,10 @@ public class WeatherClient {
 
             List<DailyDTO> days = new ArrayList<>(daysMap.values());
             return new WeeklyDTO(city, days);
+        } catch (CityNotFoundException | WeatherApiException e) {
+            throw e;
+        } catch (IOException e) {
+            throw new WeatherApiException("Failed to communicate with OpenWeather API", e);
         }
     }
 }

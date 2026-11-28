@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -18,6 +17,7 @@ import com.example.weather.dto.DailyDTO;
 import com.example.weather.dto.TempDTO;
 import com.example.weather.dto.WeatherDTO;
 import com.example.weather.dto.WeeklyDTO;
+import com.example.weather.exception.CityNotFoundException;
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {
@@ -29,7 +29,7 @@ public class WeatherServiceTest {
     WeatherService service;
     
     @Test
-    void getCurrentWeather_test() throws IOException {
+    void getCurrentWeather_test() {
         WeatherDTO dto = new WeatherDTO("a", "rain", 10.0, 10, 10.0);
 
         when(client.getCurrentWeather("a")).thenReturn(dto);
@@ -45,16 +45,16 @@ public class WeatherServiceTest {
     }
 
     @Test
-    void getCurrentWeather_shouldThrowRuntimeException() throws IOException {
-        when(client.getCurrentWeather("a")).thenThrow(IOException.class);
+    void getCurrentWeather_shouldPropagateCityNotFoundException() {
+        when(client.getCurrentWeather("unknown")).thenThrow(new CityNotFoundException("unknown"));
 
-        assertThrows(RuntimeException.class, () -> {
-            service.getCurrentWeather("a");
+        assertThrows(CityNotFoundException.class, () -> {
+            service.getCurrentWeather("unknown");
         });
     }
 
     @Test
-    void getCurrentTemp_test() throws IOException {
+    void getCurrentTemp_test() {
         TempDTO dto = new TempDTO("a", 10.0);
 
         when(client.getCurrentTemp("a")).thenReturn(dto);
@@ -67,17 +67,16 @@ public class WeatherServiceTest {
     }
 
     @Test
-    void getCurrentTemp_shouldThrowRuntimeException() throws IOException {
-        when(client.getCurrentTemp("a")).thenThrow(IOException.class);
+    void getCurrentTemp_shouldPropagateCityNotFoundException() {
+        when(client.getCurrentTemp("unknown")).thenThrow(new CityNotFoundException("unknown"));
 
-        assertThrows(RuntimeException.class, () -> {
-            service.getCurrentTemp("a");
+        assertThrows(CityNotFoundException.class, () -> {
+            service.getCurrentTemp("unknown");
         });
     }
 
     @Test
-    void getWeekForecast_test() throws IOException {
-
+    void getWeekForecast_test() {
         List<DailyDTO> forecast = List.of(
                 new DailyDTO("2026-01-01", 1.0, 5.0, "sun"),
                 new DailyDTO("2026-01-02", 2.0, 6.0, "rain"),
@@ -94,34 +93,20 @@ public class WeatherServiceTest {
         WeeklyDTO result = service.getWeekForecast("a");
 
         assertEquals(dto.city(), result.city());
-
         assertEquals(dto.forecast().size(), result.forecast().size());
-
-        assertEquals(
-                dto.forecast().get(0).date(),
-                result.forecast().get(0).date()
-        );
-
-        assertEquals(
-                dto.forecast().get(0).minTemp(),
-                result.forecast().get(0).minTemp()
-        );
-
-        assertEquals(
-                dto.forecast().get(0).condition(),
-                result.forecast().get(0).condition()
-        );
+        assertEquals(dto.forecast().get(0).date(), result.forecast().get(0).date());
+        assertEquals(dto.forecast().get(0).minTemp(), result.forecast().get(0).minTemp());
+        assertEquals(dto.forecast().get(0).condition(), result.forecast().get(0).condition());
 
         verify(client).getWeekForecast("a");
     }
 
     @Test
-    void getWeekForecast_shouldThrowRuntimeException() throws IOException {
-        when(client.getWeekForecast("a")).thenThrow(IOException.class);
+    void getWeekForecast_shouldPropagateCityNotFoundException() {
+        when(client.getWeekForecast("unknown")).thenThrow(new CityNotFoundException("unknown"));
 
-        assertThrows(RuntimeException.class, () -> {
-            service.getWeekForecast("a");
+        assertThrows(CityNotFoundException.class, () -> {
+            service.getWeekForecast("unknown");
         });
     }
-
 }
