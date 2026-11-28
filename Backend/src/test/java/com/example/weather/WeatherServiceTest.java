@@ -28,7 +28,7 @@ public class WeatherServiceTest {
     @InjectMocks
     WeatherService service;
     
-   @Test
+    @Test
     void getCurrentWeather_test() throws IOException {
         WeatherDTO dto = new WeatherDTO("a", "rain", 10.0, 10, 10.0);
 
@@ -36,11 +36,11 @@ public class WeatherServiceTest {
 
         WeatherDTO result = service.getCurrentWeather("a");
 
-        assertEquals(dto.getCity(), result.getCity());
-        assertEquals(dto.getCondition(), result.getCondition());
-        assertEquals(dto.getTemperature(), result.getTemperature());
-        assertEquals(dto.getHumidity(), result.getHumidity());
-        assertEquals(dto.getWindSpeed(), result.getWindSpeed());
+        assertEquals(dto.city(), result.city());
+        assertEquals(dto.condition(), result.condition());
+        assertEquals(dto.temperature(), result.temperature());
+        assertEquals(dto.humidity(), result.humidity());
+        assertEquals(dto.windSpeed(), result.windSpeed());
         verify(client).getCurrentWeather("a");
     }
 
@@ -54,15 +54,15 @@ public class WeatherServiceTest {
     }
 
     @Test
-    void getCurrentTemp_test() throws IOException{
+    void getCurrentTemp_test() throws IOException {
         TempDTO dto = new TempDTO("a", 10.0);
 
         when(client.getCurrentTemp("a")).thenReturn(dto);
 
         TempDTO result = service.getCurrentTemp("a");
 
-        assertEquals(dto.getCity(), result.getCity());
-        assertEquals(dto.getTemp(), result.getTemp());
+        assertEquals(dto.city(), result.city());
+        assertEquals(dto.temp(), result.temp());
         verify(client).getCurrentTemp("a");
     }
 
@@ -93,23 +93,23 @@ public class WeatherServiceTest {
 
         WeeklyDTO result = service.getWeekForecast("a");
 
-        assertEquals(dto.getCity(), result.getCity());
+        assertEquals(dto.city(), result.city());
 
-        assertEquals(dto.getForecast().size(), result.getForecast().size());
+        assertEquals(dto.forecast().size(), result.forecast().size());
 
         assertEquals(
-                dto.getForecast().get(0).getDate(),
-                result.getForecast().get(0).getDate()
+                dto.forecast().get(0).date(),
+                result.forecast().get(0).date()
         );
 
         assertEquals(
-                dto.getForecast().get(0).getMinTemp(),
-                result.getForecast().get(0).getMinTemp()
+                dto.forecast().get(0).minTemp(),
+                result.forecast().get(0).minTemp()
         );
 
         assertEquals(
-                dto.getForecast().get(0).getCondition(),
-                result.getForecast().get(0).getCondition()
+                dto.forecast().get(0).condition(),
+                result.forecast().get(0).condition()
         );
 
         verify(client).getWeekForecast("a");

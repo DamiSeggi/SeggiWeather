@@ -1,8 +1,9 @@
 package com.example.weather;
 
 import java.io.IOException;
-import java.util.Date;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,16 +12,16 @@ import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import com.example.weather.dto.DailyDTO;
 import com.example.weather.dto.TempDTO;
 import com.example.weather.dto.WeatherDTO;
-import com.example.weather.dto.DailyDTO;
 import com.example.weather.dto.WeeklyDTO;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
 public class WeatherClient {
@@ -92,9 +93,8 @@ public class WeatherClient {
 
             for (JsonNode forecast : list) {
                 long dt = forecast.get("dt").asLong();
-                Date date = new Date(dt * 1000);
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-                String dateStr = sdf.format(date);
+                LocalDate date = Instant.ofEpochSecond(dt).atZone(ZoneOffset.UTC).toLocalDate();
+                String dateStr = date.toString(); // ISO-8601 YYYY-MM-DD
 
                 double tempMin = forecast.get("main").get("temp_min").asDouble();
                 double tempMax = forecast.get("main").get("temp_max").asDouble();
@@ -110,9 +110,10 @@ public class WeatherClient {
                     daysMap.put(
                         dateStr,
                         new DailyDTO(
-                            dateStr, Math.min(existing.getMinTemp(), tempMin),
-                            Math.max(existing.getMaxTemp(), tempMax),
-                            existing.getCondition()
+                            dateStr,
+                            Math.min(existing.minTemp(), tempMin),
+                            Math.max(existing.maxTemp(), tempMax),
+                            existing.condition()
                         )
                     );
                 }
