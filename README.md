@@ -19,17 +19,16 @@ This project demonstrates how to integrate an external API (OpenWeatherMap) in t
 ## Technology
 
 **Backend:**
-
-- Java Spring Boot
-- OkHttpClient
-- Jackson ObjectMapper/ JsonNode
+- Java 21 & Spring Boot 4
+- OkHttpClient & Jackson
+- JUnit 5 & Mockito (Tests)
 
 **Frontend:**
-
 - HTML / CSS
-- JavaScript (fetch API)
+- JavaScript (Fetch API)
 
--> Containerized with Docker
+-> Containerized with Docker & Docker Compose
+-> CI Pipeline with GitHub Actions
 
 
 ## Architecture
@@ -43,7 +42,8 @@ Frontend (Port 3000)
 Backend (Port 8080)
 └── WeatherController
 └── WeatherService
-└── OkHttpClient → OpenWeatherMap API
+└── WeatherClient → OpenWeatherMap API
+└── GlobalExceptionHandler
 ```
 
 
@@ -67,7 +67,7 @@ WEATHER_API_KEY=YOUR_API_KEY_HERE
 ### 3. Start with Docker
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
 - Backend runs on `http://localhost:8080`
@@ -79,9 +79,12 @@ docker-compose up --build
 
 - Building a Java Spring Boot wrapper backend
 - Integrating external APIs (OpenWeatherMap)
+- Using Java 21 Records for DTOs
 - Handling HTTP requests with OkHttpClient
 - Parsing JSON using Jackson (ObjectMapper & JsonNode)
 - Structuring a backend service layer (Controller → Service)
+- Unit testing with Mockito & Spring Test
+- CI/CD automation with GitHub Actions
 - Using JavaScript fetch API for API calls
 - Containerizing applications with Docker and Docker Compose
 
