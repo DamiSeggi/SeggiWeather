@@ -1,4 +1,4 @@
-package com.example.weather.DTO;
+package com.example.weather.dto;
 
 import java.util.List;
 

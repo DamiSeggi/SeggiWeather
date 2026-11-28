@@ -6,9 +6,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.weather.DTO.TempDTO;
-import com.example.weather.DTO.WeatherDTO;
-import com.example.weather.DTO.WeeklyDTO;
+import com.example.weather.dto.TempDTO;
+import com.example.weather.dto.WeatherDTO;
+import com.example.weather.dto.WeeklyDTO;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;

@@ -14,10 +14,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.example.weather.DTO.DailyDTO;
-import com.example.weather.DTO.TempDTO;
-import com.example.weather.DTO.WeatherDTO;
-import com.example.weather.DTO.WeeklyDTO;
+import com.example.weather.dto.DailyDTO;
+import com.example.weather.dto.TempDTO;
+import com.example.weather.dto.WeatherDTO;
+import com.example.weather.dto.WeeklyDTO;
 
 @ExtendWith(MockitoExtension.class)
 public class WeatherServiceTest {

@@ -11,10 +11,10 @@ import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.example.weather.DTO.TempDTO;
-import com.example.weather.DTO.WeatherDTO;
-import com.example.weather.DTO.DailyDTO;
-import com.example.weather.DTO.WeeklyDTO;
+import com.example.weather.dto.TempDTO;
+import com.example.weather.dto.WeatherDTO;
+import com.example.weather.dto.DailyDTO;
+import com.example.weather.dto.WeeklyDTO;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -26,15 +26,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class WeatherClient {
     // API Key from application.properties
     @Value("${weather.api.key}") 
-    private String api_key;
+    private String apiKey;
     // Base URL of endpoint
-    private final String base_url = "https://api.openweathermap.org/";
+    private final String baseUrl = "https://api.openweathermap.org/";
     // OkHttp Client
     private final OkHttpClient client = new OkHttpClient();
 
-    public WeatherDTO getCurrentWeather(String city) throws IOException{
+    public WeatherDTO getCurrentWeather(String city) throws IOException {
         Request request = new Request.Builder()
-                .url(base_url + "data/2.5/weather?q=" + city + "&appid=" + api_key + "&units=metric")
+                .url(baseUrl + "data/2.5/weather?q=" + city + "&appid=" + apiKey + "&units=metric")
                 .get()
                 .build();
 
@@ -50,14 +50,13 @@ public class WeatherClient {
             int humidity = root.get("main").get("humidity").asInt();
             double windSpeed = root.get("wind").get("speed").asDouble();
 
-
             return new WeatherDTO(city, condition, temp, humidity, windSpeed);
         }
     }
     
     public TempDTO getCurrentTemp(String city) throws IOException {
         Request request = new Request.Builder()
-                .url(base_url + "data/2.5/weather?q=" + city + "&appid=" + api_key + "&units=metric")
+                .url(baseUrl + "data/2.5/weather?q=" + city + "&appid=" + apiKey + "&units=metric")
                 .get()
                 .build();
 
@@ -74,53 +73,53 @@ public class WeatherClient {
         }
     }
 
-   public WeeklyDTO getWeekForecast(String city) throws IOException {
-    Request request = new Request.Builder()
-            .url(base_url + "data/2.5/forecast?q=" + city + "&appid=" + api_key + "&units=metric")
-            .get()
-            .build();
+    public WeeklyDTO getWeekForecast(String city) throws IOException {
+        Request request = new Request.Builder()
+                .url(baseUrl + "data/2.5/forecast?q=" + city + "&appid=" + apiKey + "&units=metric")
+                .get()
+                .build();
 
-    try (Response response = client.newCall(request).execute()) {
-        if (!response.isSuccessful()) {
-            throw new IOException("Unexpected code " + response);
-        }
-
-        ObjectMapper mapper = new ObjectMapper();
-        JsonNode root = mapper.readTree(response.body().string());
-        JsonNode list = root.get("list");
-
-        Map<String, DailyDTO> daysMap = new TreeMap<>();
-
-        for (JsonNode forecast : list) {
-            long dt = forecast.get("dt").asLong();
-            Date date = new Date(dt * 1000);
-            SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-            String dateStr = sdf.format(date);
-
-            double tempMin = forecast.get("main").get("temp_min").asDouble();
-            double tempMax = forecast.get("main").get("temp_max").asDouble();
-            String condition = forecast.get("weather").get(0).get("main").asText();
-
-            if (!daysMap.containsKey(dateStr)) {
-                daysMap.put(
-                    dateStr,
-                    new DailyDTO(dateStr, tempMin, tempMax, condition)
-                );
-            } else {
-                DailyDTO existing = daysMap.get(dateStr);
-                daysMap.put(
-                    dateStr,
-                    new DailyDTO(
-                        dateStr, Math.min(existing.getMinTemp(), tempMin),
-                        Math.max(existing.getMaxTemp(), tempMax),
-                        existing.getCondition()
-                    )
-                );
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IOException("Unexpected code " + response);
             }
-        }
 
-        List<DailyDTO> days = new ArrayList<>(daysMap.values());
-        return new WeeklyDTO(city, days);
+            ObjectMapper mapper = new ObjectMapper();
+            JsonNode root = mapper.readTree(response.body().string());
+            JsonNode list = root.get("list");
+
+            Map<String, DailyDTO> daysMap = new TreeMap<>();
+
+            for (JsonNode forecast : list) {
+                long dt = forecast.get("dt").asLong();
+                Date date = new Date(dt * 1000);
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+                String dateStr = sdf.format(date);
+
+                double tempMin = forecast.get("main").get("temp_min").asDouble();
+                double tempMax = forecast.get("main").get("temp_max").asDouble();
+                String condition = forecast.get("weather").get(0).get("main").asText();
+
+                if (!daysMap.containsKey(dateStr)) {
+                    daysMap.put(
+                        dateStr,
+                        new DailyDTO(dateStr, tempMin, tempMax, condition)
+                    );
+                } else {
+                    DailyDTO existing = daysMap.get(dateStr);
+                    daysMap.put(
+                        dateStr,
+                        new DailyDTO(
+                            dateStr, Math.min(existing.getMinTemp(), tempMin),
+                            Math.max(existing.getMaxTemp(), tempMax),
+                            existing.getCondition()
+                        )
+                    );
+                }
+            }
+
+            List<DailyDTO> days = new ArrayList<>(daysMap.values());
+            return new WeeklyDTO(city, days);
+        }
     }
-}
 }

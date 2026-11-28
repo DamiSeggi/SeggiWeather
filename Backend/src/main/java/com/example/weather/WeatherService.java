@@ -4,9 +4,9 @@ import java.io.IOException;
 
 import org.springframework.stereotype.Service;
 
-import com.example.weather.DTO.TempDTO;
-import com.example.weather.DTO.WeatherDTO;
-import com.example.weather.DTO.WeeklyDTO;
+import com.example.weather.dto.TempDTO;
+import com.example.weather.dto.WeatherDTO;
+import com.example.weather.dto.WeeklyDTO;
 
 @Service
 public class WeatherService {
